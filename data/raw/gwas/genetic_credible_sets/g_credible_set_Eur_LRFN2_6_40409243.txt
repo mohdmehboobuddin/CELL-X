@@ -1,0 +1,2 @@
+IndexSNP	Chr	Pos	PPAg
+6_40409243	6	40409243	9.9e-01

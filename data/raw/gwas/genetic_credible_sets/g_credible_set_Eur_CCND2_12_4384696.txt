@@ -1,0 +1,2 @@
+IndexSNP	Chr	Pos	PPAg
+12_4384696	12	4384696	1.0e+00

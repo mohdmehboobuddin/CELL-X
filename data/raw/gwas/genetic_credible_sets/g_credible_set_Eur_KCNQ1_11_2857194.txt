@@ -1,0 +1,2 @@
+IndexSNP	Chr	Pos	PPAg
+11_2857194	11	2857194	1.0e+00

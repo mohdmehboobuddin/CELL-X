@@ -1,0 +1,2 @@
+IndexSNP	Chr	Pos	PPAg
+2_16574669	2	16574669	9.9e-01

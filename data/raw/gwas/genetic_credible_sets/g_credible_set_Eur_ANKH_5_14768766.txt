@@ -1,0 +1,2 @@
+IndexSNP	Chr	Pos	PPAg
+5_14768766	5	14768766	1.0e+00
