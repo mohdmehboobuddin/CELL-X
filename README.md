@@ -4,6 +4,12 @@ This repository contains the complete computational workflow used to prioritize 
 
 ---
 
+## Graphical Abstract
+
+![CELL-X Graphical Abstract](results/figures/graphical_abstract.png)
+
+---
+
 ## Project Overview
 
 Genome-wide association studies (GWAS) have identified hundreds of loci associated with Type 2 Diabetes risk. However, translating these loci into biologically relevant disease genes remains challenging.
@@ -19,14 +25,6 @@ CELL-X integrates:
 - Validation against known T2D genes
 
 The goal is to bridge genetic association signals with biologically meaningful disease mechanisms.
-
----
-
-## Graphical Abstract
-
-See:
-
-results/figures/graphical_abstract.png
 
 ---
 
