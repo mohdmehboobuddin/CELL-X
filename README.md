@@ -1,242 +1,115 @@
 # CELL-X: Cell-Type and Disease-State Prioritization Framework for Type 2 Diabetes
 
-This repository contains the complete computational workflow used to prioritize Type 2 Diabetes (T2D) genes through integration of genetic evidence, single-cell transcriptomics, disease progression analysis, and validation against established T2D genes.
+![CELL-X Architecture](results/figures/main/Fig1_Graphical_Abstract.png)
+
+## 📌 Project Overview
+Genome-wide association studies (GWAS) have identified hundreds of loci associated with Type 2 Diabetes (T2D) risk. However, translating these statistical associations into actionable, biologically relevant disease genes remains a significant translational bottleneck.
+
+**CELL-X** is an *in silico* computational perturbation and target prioritization framework. It was engineered to bridge genetic association signals with disease-relevant biology by integrating GWAS fine-mapping posterior probabilities with massive-scale single-cell transcriptomics. By leveraging a custom out-of-memory (OOM) matrix processing engine, CELL-X isolates true biological target signals from background transcriptomic noise without requiring supervised model training.
 
 ---
 
-## Graphical Abstract
-
-![CELL-X Graphical Abstract](results/figures/graphical_abstract.png)
-
----
-
-## Project Overview
-
-Genome-wide association studies (GWAS) have identified hundreds of loci associated with Type 2 Diabetes risk. However, translating these loci into biologically relevant disease genes remains challenging.
-
-CELL-X integrates:
-
-- Fine-mapped genetic evidence
-- Gene-level posterior probabilities
-- Single-cell pancreatic islet transcriptomics
-- Cell-type relevance scoring
-- Disease progression analysis
-- Disease relevance scoring (DRS)
-- Validation against known T2D genes
-
-The goal is to bridge genetic association signals with biologically meaningful disease mechanisms.
+## ✨ Methodological Innovations
+* **Out-of-Memory (OOM) Chunking Engine:** Iteratively processes single-cell `.h5ad` matrices in 20,000-cell disk-backed slices, optimizing RAM allocation while preserving complete sparse matrix operations.
+* **Max-Scaled Cell Relevance Scoring (CRS):** Replaces traditional Z-score standardization with max-proportional scaling to prevent artifactual penalization of highly specific biological cell populations.
+* **Dual-Pillar Validation:** Employs a 500-gene random permutation null model for rigorous statistical benchmarking, coupled with functional KEGG pathway enrichment for biological validation.
 
 ---
 
-## Repository Structure
+## 📁 Repository Structure
 
-```text
-CELL-X/
-
-├── data/
-│   ├── raw/
-│   ├── external/
-│   └── processed/
-│
-├── docs/
-│
-├── notebooks/
-│
-├── results/
-│   ├── figures/
-│   ├── tables/
-│   └── reports/
-│
-├── src/
-│
-├── tests/
-│
-└── README.md
-```
+    CELL-X/
+    ├── data/
+    │   ├── raw/                  # Integrated_Islet_Atlas.h5ad (Backed mode)
+    │   ├── external/             # GWAS and eQTL reference files
+    │   └── processed/            # Cleaned gene evidence, CRS, and null scores
+    ├── results/
+    │   ├── figures/
+    │   │   ├── main/             # Figs 1-4 (Abstract, UMAP, CRS, ROC Curve)
+    │   │   └── supplementary/    # SI Figures (Heatmaps, Trajectories)
+    │   └── tables/
+    │       ├── main/             # Tables 1-2 (DRS Rankings, KEGG Pathways)
+    │       └── supplementary/    # SI Tables (Full 37-gene evidence, 500-gene null)
+    ├── src/
+    │   ├── preprocessing/        # Matrix inspect and chunking utilities
+    │   ├── scoring/              # CRS and DRS mathematical engines
+    │   └── validation/           # Null model permutation & ROC generators
+    ├── docs/                     # Framework design and validation plans
+    ├── notebooks/                # Exploratory data analysis 
+    ├── run_validation.py         # Master execution script
+    └── README.md
 
 ---
 
-## Dataset
-
-### Integrated Islet Atlas
-
-- 245,878 cells
-- 26,936 genes
-
-Major cell populations:
-
-- Beta
-- Alpha
-- Delta
-- Gamma
-- Ductal
-- Acinar
-- Stellate
-
-Disease states:
-
-- Normal
-- Prediabetes
-- Type 2 Diabetes
+## 🧬 Dataset: Integrated Islet Atlas
+The framework relies on a highly integrated single-cell RNA sequencing (scRNA-seq) atlas of the human pancreas.
+* **Scale:** 245,878 cells | 26,936 genes
+* **Major Cell Populations:** Beta, Alpha, Delta, Gamma, Ductal, Acinar, Stellate
+* **Disease States Captured:** Normal, Prediabetes, Type 2 Diabetes
 
 ---
 
-## CELL-X Workflow
+## ⚙️ The CELL-X Computational Workflow
 
-GWAS
-
-↓
-
-Fine Mapping
-
-↓
-
-Gene Evidence Generation
-
-↓
-
-Single-Cell Atlas Integration
-
-↓
-
-Cell Relevance Score (CRS)
-
-↓
-
-Disease Progression Analysis
-
-↓
-
-Disease Relevance Score (DRS)
-
-↓
-
-Validation
+1. **Genetic Input:** GWAS Fine Mapping → Gene Evidence Generation (37 T2D Targets).
+2. **Transcriptomic Integration:** Disk-backed Chunking of the Single-Cell Atlas.
+3. **Primary Scoring:** Calculation of Max-Scaled Cell Relevance Score (CRS).
+4. **Disease Dynamics:** Evaluation of expression shifts (Normal → Prediabetes → Type 2 Diabetes).
+5. **Target Prioritization:** Calculation of the final Disease Relevance Score (DRS).
+6. **Validation:** Statistical null-modeling and biological pathway enrichment.
 
 ---
 
-## Cell Relevance Score (CRS)
+## 📊 Analytical Framework & Results
 
-CRS combines:
+### Cell Relevance Score (CRS)
+The CRS algorithm integrates gene-level posterior probabilities (Max_PP) with cell-type expression proportions. Based on the Max-Scaled CRS outputs, the framework identified the following cellular regulatory hierarchy in T2D pathogenesis:
+**Observed Ranking:** Beta > Ductal > Gamma > Delta > Alpha
 
-- Gene-level posterior probability
-- Cell-type expression
-- Single-cell transcriptomic evidence
+### Disease Relevance Score (DRS) & Prioritization
+DRS further isolates actionable genes by quantifying disease-associated transcriptomic shifts. 
+**Top Prioritized Targets:** *SLC30A8*, *GLIS3*, *GCK*, *TCF7L2*, *PROX1*.
 
-Cell types evaluated:
+### Validation Pillar I: Statistical Rigor
+A 500-gene random permutation null model was generated to test algorithmic predictive power. The CELL-X framework successfully separated true T2D targets from background noise, achieving an **Area Under the Curve (AUC) of 0.639**.
 
-- Beta
-- Alpha
-- Delta
-- Gamma
+### Validation Pillar II: Biological Reality (KEGG Enrichment)
+Top-ranked targets were queried against the KEGG 2021 Human database to ensure clinical actionability:
 
-Observed ranking:
+| Rank | Biological Pathway | P-value | Driving Genes |
+| :---: | :--- | :---: | :--- |
+| **1** | Type II Diabetes Mellitus | 5.33e-04 | *KCNJ11*, *GCK* |
+| **2** | Insulin Secretion | 1.85e-03 | *KCNJ11*, *GCK* |
 
-Beta > Gamma > Delta > Alpha
-
----
-
-## Disease Progression Analysis
-
-Expression changes were evaluated across:
-
-Normal → Prediabetes → Type 2 Diabetes
-
-Disease-associated expression shifts were quantified for prioritized genes.
-
----
-
-## Disease Relevance Score (DRS)
-
-DRS integrates:
-
-- Genetic evidence
-- Cell-specific expression
-- Disease progression signal
-
-to prioritize biologically relevant T2D genes.
-
-Examples of highly ranked genes:
-
-- SLC30A8
-- GLIS3
-- GCK
-- TCF7L2
-- PROX1
-- DGKB
+### Validation Pillar III: Benchmark Recovery
+| Ranking Cutoff | Target Recovery Rate |
+| :--- | :--- |
+| **Top 10** | 9 / 10 |
+| **Top 20** | 19 / 20 |
+| **Top 30** | 26 / 30 |
+| **Overall** | **30 / 30 (100%)** |
 
 ---
 
-## Validation
-
-Known T2D Gene Recovery
-
-| Ranking Cutoff | Recovery |
-|---------------|----------|
-| Top 10 | 9 / 10 |
-| Top 20 | 19 / 20 |
-| Top 30 | 26 / 30 |
-| Overall | 30 / 30 |
+## 💻 Software and Computational Environment
+* **Core Environment:** Python 3.12
+* **Data Processing:** `pandas`, `numpy`, `zarr`
+* **Single-Cell Analysis:** `scanpy`, `anndata`
+* **Visualization & Statistics:** `matplotlib`, `scikit-learn`
 
 ---
 
-## Figures
-
-Generated figures include:
-
-- CELL-X Framework
-- Integrated Islet Atlas Overview
-- Cell Relevance Score Ranking
-- Disease Progression Heatmap
-- Disease Relevance Score Ranking
-- Validation Recovery
-- Gene Disease Trajectories
-- Disease Shift Summary
-- Graphical Abstract
+## 🚀 Future Directions
+* Expansion into multi-omics integration (ATAC-seq/Spatial Transcriptomics).
+* Cross-disease application for broad metabolic syndrome targeting.
+* Automated reporting pipelines for rapid clinical drug target prioritization.
 
 ---
 
-## Software and Computational Environment
+## 👨‍🔬 Author
+**Mohd Mehboob Uddin**  
+Department of Zoology, Chemistry, and Clinical Nutrition  
+A.V. College of Arts, Science and Commerce, Osmania University, Hyderabad, India  
 
-- Python 3.12
-- pandas
-- numpy
-- matplotlib
-- scanpy
-- anndata
-
----
-
-## Data Sources
-
-- Integrated Islet Atlas
-- Human pancreatic single-cell RNA-seq datasets
-- Fine-mapped Type 2 Diabetes GWAS signals
-
-Large raw datasets are not hosted in this repository.
-
----
-
-## Future Directions
-
-- Additional disease cohorts
-- Multi-omics integration
-- Drug target prioritization
-- Cross-disease applications
-- Automated reporting pipeline
-
----
-
-## Author
-
-Mohd Mehboobuddin
-
-Department of Life Sciences
-
-Osmania University, India
-
----
-
-## Citation
-
-If you use CELL-X in academic work, please cite the associated manuscript.
+## 📜 Citation & License
+If you utilize the CELL-X framework or code in your academic work, please cite the associated manuscript *(Preprint/DOI pending)*. This project is open-source under the MIT License. Note: Large raw `.h5ad` datasets are not hosted directly in this repository due to storage constraints.
