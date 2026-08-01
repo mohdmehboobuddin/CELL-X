@@ -108,7 +108,7 @@ Top-ranked targets were queried against the KEGG 2021 Human database to ensure c
 
 ## 👨‍🔬 Author
 **Mohd Mehboob Uddin**  
-Department of Zoology, Chemistry, and Clinical Nutrition  
+Department of Life Sciences  
 A.V. College of Arts, Science and Commerce, Osmania University, Hyderabad, India  
 
 ## 📜 Citation & License
